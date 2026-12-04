@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 # Create your models here.
 class Specialization(models.Model):
@@ -18,6 +19,8 @@ class Doctor(models.Model):
     description=models.TextField()
     image=models.ImageField(upload_to="doctors/", blank=True, null=True)
     is_active=models.BooleanField(default=True)
+    user=models.OneToOneField(User,on_delete=models.CASCADE,null=True,blank=True,related_name='doctor_profile')
+    
     
     def __str__(self):
         return self.name
@@ -38,7 +41,7 @@ class DoctorSchedule(models.Model):
     weekday=models.IntegerField(choices=WEEKDAYS)
     start_time=models.TimeField()
     end_time=models.TimeField()
-    slot_duration=models.PositiveIntegerField(default=30)
+    slot_duration=models.PositiveIntegerField(default=20)
     is_active=models.BooleanField(default=True)
     
     class Meta:
@@ -46,5 +49,25 @@ class DoctorSchedule(models.Model):
         
     def __str__(self):
         return f"{self.doctor.name} - {self.get_weekday_display()}"
+    
+    
+
+class DoctorUnavailability(models.Model):
+     STATUS_CHOICES=[('pending','Pending'),('approved','Approved'),('rejected','Rejected')]
+     doctor=models.ForeignKey(Doctor,on_delete=models.CASCADE,related_name='unavailability_requests')
+     date=models.DateField()
+     is_full_day=models.BooleanField(default=True)
+     start_time=models.TimeField(null=True,blank=True)
+     end_time=models.TimeField(null=True,blank=True)
+     reason=models.TextField()
+     status=models.CharField(max_length=20,choices=STATUS_CHOICES,default='pending')
+     created_at=models.DateTimeField(auto_now_add=True)
+     
+     def __str__(self):
+         return f"{self.doctor.name} - {self.date} ({self.status})"
+     
+    
+
+
     
     
